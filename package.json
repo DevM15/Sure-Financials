@@ -16,7 +16,7 @@
     "typecheck": "npm run typecheck -w @creditcoach/shared && npm run typecheck -w @creditcoach/server && npm run typecheck -w @creditcoach/client"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
