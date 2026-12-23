@@ -1,0 +1,24 @@
+{
+  "name": "creditcoach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CreditCoach - a fictional credit coaching demo",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c cyan,magenta \"npm run dev -w @creditcoach/server\" \"npm run dev -w @creditcoach/client\"",
+    "build": "npm run build -w @creditcoach/server && npm run build -w @creditcoach/client",
+    "start": "node server/dist/index.js",
+    "test": "npm run test -w @creditcoach/server",
+    "typecheck": "npm run typecheck -w @creditcoach/shared && npm run typecheck -w @creditcoach/server && npm run typecheck -w @creditcoach/client"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
