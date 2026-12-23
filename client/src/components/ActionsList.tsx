@@ -37,24 +37,26 @@ export function ActionsList({
         const pending = pendingId === action.id;
         return (
           <li key={action.id} className={`action${action.done ? " is-done" : ""}`}>
-            <div className="action-main">
-              <span className="action-rank" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="action-copy">
-                <h3 className="action-title">{action.title}</h3>
-                <p className="action-description">{action.description}</p>
-              </div>
-            </div>
-            <div className="action-meta">
-              {action.estimatedGain !== null ? (
-                <span className="chip chip--gain">
-                  Estimated gain: +{formatPoints(action.estimatedGain)}
+            <div className="action-row">
+              <div className="action-main">
+                <span className="action-rank" aria-hidden="true">
+                  {index + 1}
                 </span>
-              ) : (
-                <span className="chip chip--neutral">No point estimate</span>
-              )}
-              <span className="chip chip--effort">{EFFORT_LABEL[action.effort]}</span>
+                <div className="action-copy">
+                  <h3 className="action-title">{action.title}</h3>
+                  <p className="action-description">{action.description}</p>
+                  <div className="action-chips">
+                    {action.estimatedGain !== null ? (
+                      <span className="chip chip--gain">
+                        Estimated gain: +{formatPoints(action.estimatedGain)}
+                      </span>
+                    ) : (
+                      <span className="chip chip--neutral">No point estimate</span>
+                    )}
+                    <span className="chip chip--effort">{EFFORT_LABEL[action.effort]}</span>
+                  </div>
+                </div>
+              </div>
               <label className="done-toggle">
                 <input
                   type="checkbox"

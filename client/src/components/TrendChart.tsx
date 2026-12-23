@@ -5,12 +5,12 @@ interface TrendChartProps {
   history: HistoryPoint[];
 }
 
-const WIDTH = 420;
-const HEIGHT = 170;
-const PAD_LEFT = 64;
-const PAD_RIGHT = 24;
-const PAD_TOP = 26;
-const PAD_BOTTOM = 32;
+const WIDTH = 560;
+const HEIGHT = 190;
+const PAD_LEFT = 56;
+const PAD_RIGHT = 28;
+const PAD_TOP = 28;
+const PAD_BOTTOM = 34;
 
 function buildScale(scores: number[]): { min: number; max: number; ticks: number[] } {
   const dataMin = Math.min(...scores);

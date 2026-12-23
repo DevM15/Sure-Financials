@@ -181,9 +181,16 @@ export function Simulator({ currentScore, defaults }: SimulatorProps) {
           </div>
         </div>
 
-        <button type="button" className="btn btn--secondary" onClick={handleReset} disabled={isDefault && status !== "error"}>
-          Reset
-        </button>
+        <div className="sim-actions">
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={handleReset}
+            disabled={isDefault && status !== "error"}
+          >
+            Reset
+          </button>
+        </div>
       </div>
 
       <div className="sim-result" aria-live="polite" aria-atomic="true">

@@ -58,23 +58,26 @@ export function Dashboard({ data, onDeleted }: DashboardProps) {
   return (
     <div className="page">
       <header className="topbar">
-        <div className="container topbar-inner">
+        <div className="shell topbar-inner">
           <span className="brand">
             <span className="brand-mark" aria-hidden="true" />
             CreditCoach
           </span>
-          <button
-            type="button"
-            className="btn btn--danger-ghost"
-            onClick={handleDeleteClick}
-            disabled={deleting}
-          >
-            {deleting ? "Deleting…" : "Delete my data"}
-          </button>
+          <div className="topbar-right">
+            <span className="topbar-profile">{data.user.name}</span>
+            <button
+              type="button"
+              className="btn btn--danger-ghost"
+              onClick={handleDeleteClick}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting…" : "Delete my data"}
+            </button>
+          </div>
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="container dashboard-main">
+      <main id="main" tabIndex={-1} className="shell dashboard-main">
         {deleteError ? (
           <div className="error-banner" role="alert">
             <p>Could not delete your data. {deleteError}</p>
@@ -125,7 +128,7 @@ export function Dashboard({ data, onDeleted }: DashboardProps) {
       </main>
 
       <footer className="footer">
-        <div className="container">
+        <div className="shell footer-inner">
           <p>
             Demo only. All data is fictional. CreditCoach uses an illustrative model with our own
             assumed weights — not a bureau score.
