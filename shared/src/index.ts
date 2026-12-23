@@ -53,6 +53,13 @@ export interface HistoryPoint {
   score: number;
 }
 
+export interface SimulatorDefaults {
+  cardLimit: number;
+  cardBalance: number;
+  latePayments: number;
+  enquiries: number;
+}
+
 export interface DashboardResponse {
   user: DemoUser;
   score: number;
@@ -60,6 +67,8 @@ export interface DashboardResponse {
   factors: ScoreFactor[];
   history: HistoryPoint[];
   actions: ActionItem[];
+  /** Starting values for the simulator sliders; not part of the formal dashboard spec. */
+  simulator: SimulatorDefaults;
 }
 
 export interface SimulateRequest {

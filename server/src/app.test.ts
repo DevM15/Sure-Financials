@@ -33,6 +33,12 @@ function getSetCookie(res: { headers: Record<string, unknown> }): string {
   return first;
 }
 
+function getSetCookies(res: { headers: Record<string, unknown> }): string[] {
+  const header = res.headers["set-cookie"];
+  if (Array.isArray(header)) return header.filter((value): value is string => typeof value === "string");
+  return typeof header === "string" ? [header] : [];
+}
+
 function cookiePair(setCookie: string): string {
   return setCookie.split(";")[0];
 }
@@ -145,6 +151,12 @@ describe("API", () => {
       expect(setCookie).toMatch(/SameSite=Lax/i);
       expect(setCookie).toMatch(/Path=\//i);
       expect(setCookie).not.toMatch(/Secure/i);
+
+      const hint = getSetCookies(res).find((cookie) => cookie.startsWith("cc_session_hint="));
+      expect(hint).toBeDefined();
+      expect(hint).toMatch(/^cc_session_hint=1;/);
+      expect(hint).not.toMatch(/HttpOnly/i);
+      expect(hint).toMatch(/SameSite=Lax/i);
     });
 
     it("marks the cookie Secure in production", async () => {
@@ -202,6 +214,10 @@ describe("API", () => {
       expect(cleared).toMatch(/^session=;/);
       expect(cleared).toMatch(/Expires=Thu, 01 Jan 1970/);
       expect(cleared).toMatch(/HttpOnly/i);
+      const clearedHint = getSetCookies(logout).find((cookie) =>
+        cookie.startsWith("cc_session_hint="),
+      );
+      expect(clearedHint).toMatch(/^cc_session_hint=;/);
 
       const after = await agent.get("/api/dashboard").expect(401);
       expectErrorShape(after, "UNAUTHENTICATED");
@@ -306,6 +322,13 @@ describe("API", () => {
         expect(body.actions.map((a) => a.id)).toEqual([...exp.actionIds]);
         expect(body.actions.map((a) => a.estimatedGain)).toEqual([...exp.gains]);
         expect(body.actions.every((a) => a.done === false)).toBe(true);
+
+        expect(body.simulator).toEqual({
+          cardLimit: exp.id === 1 ? 100_000 : exp.id === 2 ? 50_000 : 40_000,
+          cardBalance: exp.id === 1 ? 68_000 : exp.id === 2 ? 20_000 : 6_000,
+          latePayments: exp.id === 1 ? 1 : exp.id === 2 ? 3 : 0,
+          enquiries: exp.id === 1 ? 1 : exp.id === 2 ? 3 : 2,
+        });
       }
     });
   });
@@ -458,6 +481,8 @@ describe("API", () => {
       const cleared = getSetCookie(del);
       expect(cleared).toMatch(/^session=;/);
       expect(cleared).toMatch(/Expires=Thu, 01 Jan 1970/);
+      const clearedHint = getSetCookies(del).find((cookie) => cookie.startsWith("cc_session_hint="));
+      expect(clearedHint).toMatch(/^cc_session_hint=;/);
 
       // The response clears the cookie. A copied old cookie is stateless, so it
       // still identifies the demo user but has no consent and no saved data.

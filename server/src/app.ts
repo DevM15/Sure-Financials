@@ -24,6 +24,8 @@ import { buildRecommendations, isActionId } from "./services/recommendations";
 import { scoreReport } from "./services/scoreEngine";
 
 const SESSION_COOKIE = "session";
+// Non-secret, readable hint so the client can skip a guaranteed-401 session check.
+const SESSION_HINT_COOKIE = "cc_session_hint";
 
 export interface AppOptions {
   db: Db;
@@ -136,6 +138,7 @@ export function createApp(options: AppOptions): express.Express {
     secure: isProduction,
     path: "/",
   };
+  const hintCookieOptions = { ...cookieOptions, httpOnly: false };
 
   const requireAuth: RequestHandler = (req, res, next) => {
     const raw: unknown = req.signedCookies[SESSION_COOKIE];
@@ -189,11 +192,13 @@ export function createApp(options: AppOptions): express.Express {
       .get(userId) as UserRow | undefined;
     if (!user) throw new HttpError(404, "USER_NOT_FOUND", "Demo profile not found.");
     res.cookie(SESSION_COOKIE, String(user.id), { ...cookieOptions, signed: true });
+    res.cookie(SESSION_HINT_COOKIE, "1", hintCookieOptions);
     res.json({ ok: true, user });
   });
 
   app.post("/api/logout", requireAuth, (_req, res) => {
     res.clearCookie(SESSION_COOKIE, cookieOptions);
+    res.clearCookie(SESSION_HINT_COOKIE, hintCookieOptions);
     res.json({ ok: true });
   });
 
@@ -234,6 +239,12 @@ export function createApp(options: AppOptions): express.Express {
       factors: result.factors,
       history,
       actions,
+      simulator: {
+        cardLimit: report.cardLimit,
+        cardBalance: report.cardBalance,
+        latePayments: report.latePayments24m,
+        enquiries: report.enquiries6m,
+      },
     };
     res.json(body);
   });
@@ -292,6 +303,7 @@ export function createApp(options: AppOptions): express.Express {
     });
     erase();
     res.clearCookie(SESSION_COOKIE, cookieOptions);
+    res.clearCookie(SESSION_HINT_COOKIE, hintCookieOptions);
     res.status(204).end();
   });
 
