@@ -19,6 +19,12 @@ Requires Node.js 22 or newer.
 `npm start` serves the built client from `client/dist` and the API under `/api`. If no client build
 exists, the API still starts and tells you to use the Vite dev server.
 
+The committed `.npmrc` sets `ignore-scripts=true`. Installs therefore never compile native modules or
+run dependency install scripts: better-sqlite3 loads its bundled prebuilt binary, and esbuild/Vite use
+their platform binary packages. No Python or C++ build tools are needed, and `npm ci` works on both
+npm 10 and npm 11. If a future dependency needs its install script, run it explicitly or relax that
+setting deliberately.
+
 Environment variables (see `.env.example`):
 
 | Variable | Default | Notes |
@@ -158,8 +164,9 @@ six months of history in one transaction, only when `users` is empty.
   console errors were zero in normal flows. Production mode (`NODE_ENV=production`) was smoke-tested
   for CSP, HSTS, `Secure` cookies and dashboard loading. `npm run dev` was smoke-tested through the
   Vite proxy.
-- **Fresh clone verification:** `git clone`, `npm ci --include=dev`, `npm test`, `npm run build` and
-  `npm start` were run from a clean clone before submission.
+- **Fresh clone verification:** from a clean `git clone`, `npm ci --include=dev`, `npm run typecheck`,
+  `npm test`, `npm run build` and `npm start` (`NODE_ENV=production`) were run. The start smoke test
+  checked `GET /api/demo-users` (200), the built HTML at `/`, login cookies and dashboard data.
 
 Not covered: there is no committed end-to-end/UI test suite, no load testing, and browser checks used
 Edge only. The demo login is not real authentication (see Assumptions).
@@ -221,7 +228,7 @@ the owner steps.
   to a file inside it (for example `/var/data/creditcoach.sqlite`), or move to PostgreSQL.
 - **Other hosts:** use the same build command (`npm ci --include=dev && npm run build`), start
   command (`npm start`), health check (`GET /api/demo-users`) and environment variables. The service
-  listens on `process.env.PORT`.
+  listens on `process.env.PORT`. The committed `.npmrc` keeps installs free of native compilation.
 - **Database query test:** `GET /api/demo-users` returns 200 without auth and is also the Render
   health check.
 
@@ -308,6 +315,10 @@ the owner steps.
 - **Rule-based advice:** every recommendation can be explained and tested; no model to train.
 - **Demo login:** picker-based and not real authentication; the signed cookie only stops tampering.
 - **Type-only shared package:** no runtime coupling between client and server; types disappear at build.
+- **`ignore-scripts=true` in `.npmrc`:** better-sqlite3 13 ships prebuilt binaries and esbuild ships
+  platform packages, so dependency install scripts are not needed. Without this, some npm versions
+  try `node-gyp rebuild` for better-sqlite3 on a clean install, which fails without Visual Studio
+  build tools (and adds needless build time on hosts).
 - **Session hint cookie:** a non-secret, readable `cc_session_hint=1` cookie lets the client skip a
   guaranteed-401 session check on first visit, keeping the browser console clean. The server never
   reads it for authorisation.
